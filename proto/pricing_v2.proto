@@ -1,0 +1,65 @@
+syntax = "proto3";
+
+package pricing.v2;
+option go_package = "dift_backend_go/pricing-service/proto/pbv2;pbv2";
+
+message PriceContext {
+  string area_code = 1;
+  double latitude = 2;
+  double longitude = 3;
+  double dropoff_latitude = 4;
+  double dropoff_longitude = 5;
+  double traffic_index = 6;
+  string weather_condition = 7;
+  double rain_intensity = 8;
+  bool special_event = 9;
+  bool airport_pickup = 10;
+  bool priority_booking = 11;
+  bool round_trip = 12;
+  int32 passenger_count = 13;
+  double luggage_kg = 14;
+  double rider_rating = 15;
+  string loyalty_tier = 16;
+}
+
+message CalculateFareRequestV2 {
+  string vehicle_type = 1;
+  double distance_km = 2;
+  double duration_min = 3;
+  double waiting_min = 4;
+  int64 timestamp = 5;
+  PriceContext context = 6;
+}
+
+message FareBreakdown {
+  double base_fare = 1;
+  double distance_fare = 2;
+  double time_fare = 3;
+  double waiting_fare = 4;
+  double traffic_fee = 5;
+  double rush_hour_fee = 6;
+  double night_fee = 7;
+  double weather_fee = 8;
+  double safety_fee = 9;
+  double surge_fee = 10;
+  double service_fee = 11;
+  double airport_fee = 12;
+  double priority_fee = 13;
+  double discount = 14;
+}
+
+message CalculateFareResponseV2 {
+  string vehicle_type = 1;
+  string currency = 2;
+  double subtotal = 3;
+  double total_fare = 4;
+  double demand_factor = 5;
+  double risk_score = 6;
+  double effective_rate = 7;
+  FareBreakdown breakdown = 8;
+  repeated string applied_policy_ids = 9;
+}
+
+service PricingV2 {
+  rpc CalculateFareV2(CalculateFareRequestV2) returns (CalculateFareResponseV2);
+}

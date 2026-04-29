@@ -1,0 +1,15 @@
+# ================================
+#pricing-service
+# ================================
+server:
+  grpc_port: 5003
+  log_level: "info"
+
+services:
+  pricing_signals_cache_prefix: "pricing:cache:"
+
+redis:
+  host: "redis"
+  port: 6379
+  db: 0
+  cache_ttl_sec: 30

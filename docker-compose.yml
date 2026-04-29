@@ -1,0 +1,43 @@
+version: "3.9"
+
+services:
+  redis:
+    image: redis:7-alpine
+    container_name: redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+
+  pricing-signals-service:
+    build: ../pricing-signals-service
+    container_name: pricing-signals-service
+    depends_on:
+      - redis
+    ports:
+      - "8080:8080"
+    environment:
+      - SECURITY_INTERNAL_TOKEN=change_me_internal
+      - SECURITY_ADMIN_TOKEN=change_me_admin
+    volumes:
+      - ../pricing-signals-service/config:/app/config
+
+  pricing-service:
+    build: .
+    container_name: pricing-service
+    depends_on:
+      - redis
+      - pricing-signals-service
+    ports:
+      - "1003:1003"   # REST
+      - "5003:5003"   # gRPC
+    environment:
+      - LOG_LEVEL=info
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+    volumes:
+      - ./config:/app/config
+    restart: always
+
+volumes:
+  redis_data:
